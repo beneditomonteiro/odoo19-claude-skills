@@ -3,7 +3,7 @@
 These files contain material copied or derived from **Odoo Community Edition 19.0**
 (https://github.com/odoo/odoo, Copyright Odoo S.A.), licensed under the
 **GNU Lesser General Public License v3** (https://www.gnu.org/licenses/lgpl-3.0.html).
-They keep that license; they are not covered by this repository's MIT license.
+This repository uses the same license; the original copyright stays with Odoo S.A.
 
 | file | what |
 |---|---|

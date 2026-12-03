@@ -66,6 +66,6 @@ Run the drift check's own tests: `python3 -m unittest skills/odoo19-drift-check/
 Best effort. Issues and pull requests are welcome; new drift traps (with an example) are the most useful contribution.
 
 ## License
-MIT for this repository's own code and text, see [LICENSE](LICENSE). Some data files are copied from Odoo Community
-(LGPL-3): see [THIRD_PARTY.md](THIRD_PARTY.md). Odoo is a trademark of Odoo S.A.; this project is not affiliated with
-or endorsed by Odoo S.A.
+LGPL-3, the same license as Odoo and its official Agent Skills: see [LICENSE](LICENSE). Some data files are copied
+from Odoo Community (also LGPL-3): see [THIRD_PARTY.md](THIRD_PARTY.md). Odoo is a trademark of Odoo S.A.; this project
+is not affiliated with or endorsed by Odoo S.A.
