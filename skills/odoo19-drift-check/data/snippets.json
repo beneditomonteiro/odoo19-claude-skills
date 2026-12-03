@@ -1,0 +1,193 @@
+[
+ {
+  "topic": "manifest",
+  "keywords": [
+   "manifest",
+   "module",
+   "depends",
+   "version",
+   "license"
+  ],
+  "note": "Odoo 19 manifest: dict literal, data list in load order (security first).",
+  "source": "odoo/addons/fleet/__manifest__.py",
+  "text": "# -*- coding: utf-8 -*-\n# Part of Odoo. See LICENSE file for full copyright and licensing details.\n{\n    'name' : 'Fleet',\n    'version' : '0.1',\n    'sequence': 185,\n    'category': 'Human Resources/Fleet',\n    'website' : 'https://www.odoo.com/app/fleet',\n    'summary' : 'Manage your fleet and track car costs',\n    'description' : \"\"\"\nVehicle, leasing, insurances, cost\n==================================\nWith this module, Odoo helps you managing all your vehicles, the\ncontracts associated to those vehicle as well as services, costs\nand many other features necessary to the management of your fleet\nof vehicle(s)\n\nMain Features\n-------------\n* Add vehicles to your fleet\n* Manage contracts for vehicles\n* Reminder when a contract reach its expiration date\n* Add services, odometer values for all vehicles\n* Show all costs associated to a vehicle or to a type of service\n* Analysis graph for costs\n\"\"\",\n    'depends': [\n        'base',\n        'mail',\n    ],\n    'data': [\n        'security/fleet_security.xml',\n        'security/ir.model.access.csv',\n        'views/fleet_vehicle_model_views.xml',\n        'views/fleet_vehicle_views.xml',\n        'views/fleet_vehicle_cost_views.xml',\n        'views/fleet_board_view.xml',\n        'views/mail_activity_views.xml',\n        'views/res_config_settings_views.xml',\n        'views/fleet_vehicle_odometer_report.xml',\n        'data/fleet_cars_data.xml',\n        'data/fleet_data.xml',\n        'data/mail_message_subtype_data.xml',\n        'data/mail_activity_type_data.xml',\n        'wizard/fleet_vehicle_send_mail_views.xml'\n    ],\n\n    'demo': ['data/fleet_demo.xml'],\n\n    'installable': True,\n    'application': True,\n    'assets': {\n        'web.assets_backend': [\n            'fleet/static/src/**/*',\n        ],\n    },\n    'author': 'Odoo S.A.',\n    'license': 'LGPL-3',\n}"
+ },
+ {
+  "topic": "cron",
+  "keywords": [
+   "cron",
+   "scheduled",
+   "scheduler",
+   "daily",
+   "expire"
+  ],
+  "note": "ir.cron record: NO numbercall / doall (removed). Needs model_id, state=code, code, interval_number, interval_type, user_id.",
+  "source": "odoo/addons/calendar/data/calendar_cron.xml",
+  "text": "<?xml version=\"1.0\"?>\n<odoo>\n    <data noupdate=\"1\">\n        <!-- Scheduler for Event Alarm-->\n        <record forcecreate=\"True\" id=\"ir_cron_scheduler_alarm\" model=\"ir.cron\">\n            <field name=\"name\">Calendar: Event Reminder</field>\n            <field name=\"model_id\" ref=\"model_calendar_alarm_manager\"/>\n            <field name=\"state\">code</field>\n            <field name=\"code\">model._send_reminder()</field>\n            <field eval=\"True\" name=\"active\" />\n            <field name=\"user_id\" ref=\"base.user_root\" />\n            <field name=\"interval_number\">1</field>\n            <field name=\"interval_type\">days</field>\n        </record>\n    </data>\n</odoo>"
+ },
+ {
+  "topic": "sequence",
+  "keywords": [
+   "sequence",
+   "ir.sequence",
+   "numbering",
+   "prefix"
+  ],
+  "note": "ir.sequence data record inside noupdate.",
+  "source": "odoo/addons/hr_expense/data/hr_expense_sequence.xml",
+  "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<odoo>\n    <data noupdate=\"1\">\n\n        <record id=\"seq_hr_expense_invoice\" model=\"ir.sequence\">\n            <field name=\"name\">Expense invoice</field>\n            <field name=\"code\">hr.expense.invoice</field>\n            <field name=\"prefix\">EXP/</field>\n            <field name=\"padding\">3</field>\n        </record>\n\n    </data>\n</odoo>"
+ },
+ {
+  "topic": "security_groups",
+  "keywords": [
+   "security",
+   "group",
+   "privilege",
+   "role",
+   "user",
+   "manager",
+   "access"
+  ],
+  "note": "Odoo 19 groups: res.groups.privilege (category_id lives on the privilege) + groups with privilege_id, implied_ids; the group field for members is user_ids. Multi-company rule below.",
+  "source": "odoo/addons/fleet/security/fleet_security.xml",
+  "text": "<?xml version=\"1.0\" ?>\n<odoo>\n        <record model=\"res.groups.privilege\" id=\"res_groups_privilege_fleet\">\n            <field name=\"name\">Fleet</field>\n            <field name=\"sequence\">17</field>\n            <field name=\"category_id\" ref=\"base.module_category_human_resources\"/>\n        </record>\n        <record id=\"fleet_group_user\" model=\"res.groups\">\n            <field name=\"name\">Officer: Manage all vehicles</field>\n            <field name=\"sequence\">10</field>\n            <field name=\"privilege_id\" ref=\"res_groups_privilege_fleet\"/>\n            <field name=\"implied_ids\" eval=\"[(4, ref('base.group_user'))]\"/>\n        </record>\n        <record id=\"fleet_group_manager\" model=\"res.groups\">\n            <field name=\"name\">Administrator</field>\n            <field name=\"sequence\">20</field>\n            <field name=\"implied_ids\" eval=\"[(4, ref('fleet_group_user'))]\"/>\n            <field name=\"privilege_id\" ref=\"res_groups_privilege_fleet\"/>\n            <field name=\"user_ids\" eval=\"[(4, ref('base.user_root')), (4, ref('base.user_admin'))]\"/>\n        </record>\n\n<record id=\"ir_rule_fleet_vehicle\" model=\"ir.rule\">\n            <field name=\"name\">Fleet vehicle: Multi Company</field>\n            <field name=\"model_id\" ref=\"model_fleet_vehicle\"/>\n            <field name=\"domain_force\">[('company_id', 'in', company_ids + [False])]</field>\n        </record>"
+ },
+ {
+  "topic": "acl_csv",
+  "keywords": [
+   "acl",
+   "access",
+   "csv",
+   "ir.model.access",
+   "security"
+  ],
+  "note": "ir.model.access.csv: id,name,model_id/id (or :id),group_id/id,perm_*; ids unique; group ids must exist.",
+  "source": "odoo/addons/fleet/security/ir.model.access.csv",
+  "text": "id,name,model_id/id,group_id/id,perm_read,perm_write,perm_create,perm_unlink\nfleet_vehicle_model_access_right_user,fleet_vehicle_model_access_right,model_fleet_vehicle_model,fleet_group_user,1,0,0,0\nfleet_vehicle_tag_access_right_user,fleet_vehicle_tag_access_right,model_fleet_vehicle_tag,fleet_group_user,1,0,0,0\nfleet_vehicle_state_access_right_user,fleet_vehicle_state_access_right,model_fleet_vehicle_state,fleet_group_user,1,0,0,0\nfleet_vehicle_model_brand_access_right_user,fleet_vehicle_model_brand_access_right,model_fleet_vehicle_model_brand,fleet_group_user,1,0,0,0\nfleet_vehicle_model_brand_category_right_user,fleet_vehicle_model_category_access_right,model_fleet_vehicle_model_category,fleet_group_user,1,0,0,0"
+ },
+ {
+  "topic": "form_view_chatter",
+  "keywords": [
+   "form",
+   "view",
+   "chatter",
+   "statusbar",
+   "button",
+   "header",
+   "notebook"
+  ],
+  "note": "Form view with <chatter/> (no oe_chatter div), invisible=/readonly= expressions (no attrs=/states=).",
+  "source": "odoo/addons/fleet/views/fleet_vehicle_model_views.xml",
+  "text": "<record id='fleet_vehicle_model_view_form' model='ir.ui.view'>\n        <field name=\"name\">fleet.vehicle.model.form</field>\n        <field name=\"model\">fleet.vehicle.model</field>\n        <field name=\"arch\" type=\"xml\">\n            <form string=\"Model\">\n                <sheet>\n                    <widget name=\"web_ribbon\" text=\"Archived\" bg_color=\"text-bg-danger\" invisible=\"active\"/>\n                    <div class=\"oe_button_box\" name=\"button_box\">\n                        <button name=\"action_model_vehicle\" type=\"object\" icon=\"fa-car\" class=\"oe_stat_button\">\n                            <field\n                                name=\"vehicle_count\"\n                                widget=\"statinfo\"\n                                string=\"Vehicles\"\n                                invisible=\"not vehicle_count\"/>\n                            <div class=\"o_stat_info\" invisible=\"vehicle_count\">\n                                <span class=\"o_stat_value\">New</span>\n                                <span class=\"o_stat_text\">Vehicle</span>\n                            </div>\n                        </button>\n                    </div>\n                    <field name=\"image_128\" widget='image' class=\"oe_avatar\"/>\n                    <div class=\"oe_title\">\n                        <label for=\"name\"/>\n                        <h1>\n                            <field name=\"name\" placeholder=\"e.g. Model S\"/>\n                        </h1>\n                        <label for=\"brand_id\"/>\n                        <h2>\n                            <field name=\"brand_id\" placeholder=\"e.g. Tesla\"/>\n                        </h2>\n                    </div>\n                    <group>\n                        <group>\n                            <field name=\"active\" invisible=\"1\"/>\n                            <field name=\"vehicle_type\"/>\n                            <field name=\"category_id\" options=\"{'no_create_edit': True}\"/>\n                        </group>\n                    </group>\n                    <notebook>\n                        <page string=\"Information\" name=\"information\">\n                            <group>\n                                <group string=\"Model\" invisible=\"vehicle_type != 'car'\">\n                                    <field name=\"model_year\"/>\n                                    <field name=\"seats\"/>\n                                    <field name=\"doors\"/>\n                                    <field name=\"color\"/>\n                                    <field name=\"trailer_hook\"/>\n                                </group>\n                                <group id=\"vehicle_information\" string=\"Vehicle Information\" invisible=\"vehicle_type != 'bike'\">\n                                    <field name=\"electric_assistance\"/>\n                                </group>\n                                <group string=\"Engine\" invisible=\"vehicle_type != 'car'\" name=\"group_engine\">\n                                    <field name=\"default_fuel_type\" required=\"1\"/>\n                                    <field name=\"transmission\"/>\n                                    <field name=\"drive_type\"/>\n                                    <label for=\"power\" invisible=\"power_unit != 'power'\"/>\n                                    <div class=\"o_row\" invisible=\"power_unit != 'power'\">\n                                        <field name=\"power\"/>\n                                        <field name=\"power_unit\"/>\n                                    </div>\n                                    <label for=\"vehicle_range\"/>\n                                    <div class=\"o_row\">\n                                        <field name=\"vehicle_range\"/>\n                                        <field name=\"range_unit\"/>\n                                    </div>\n                                    <label for=\"default_co2\"/>\n                                    <div class=\"o_row\">\n                                        <field name=\"default_co2\"/>\n                                        <field name=\"co2_emission_unit\"/>\n                                    </div>\n                                    <field name=\"co2_standard\" placeholder=\"eg. WLTP, Euro 6, or EPA, ...\"/>\n                                    <label for=\"horsepower\" invisible=\"power_unit != 'horsepower'\"/>\n                                    <div class=\"o_row\" invisible=\"power_unit != 'horsepower'\">\n                                        <field name=\"horsepower\"/>\n                                        <field name=\"power_unit\"/>\n                                    </div>\n                                    <field name=\"horsepower_tax\" invisible=\"power_unit != 'horsepower'\"/>\n                                </group>\n                            </group>\n                        </page>\n                        <page string=\"Vendors\" name=\"vendors\">\n                            <field name=\"vendors\">\n                                <kanban quick_create=\"false\" create=\"true\">\n                                    <templates>\n                                        <t t-name=\"card\" class=\"flex-row fw-bold\">\n                                            <field name=\"name\"/>\n                                            <div class=\"text-muted ms-auto\">\n                                                <t t-if=\"record.phone.raw_value\"><field name=\"phone\"/><br/></t>\n                                                <t t-if=\"record.email.raw_value\"><field name=\"email\"/></t>\n                                            </div>\n                                        </t>\n                                    </templates>\n                                </kanban>\n                            </field>\n                        </page>\n                    </notebook>\n                </sheet>\n                <chatter/>\n            </form>\n        </field>\n    </record>"
+ },
+ {
+  "topic": "search_view",
+  "keywords": [
+   "search",
+   "filter",
+   "group by",
+   "groupby",
+   "view"
+  ],
+  "note": "Search view: filters only; a group-by <group> takes NO string/expand attribute in Odoo 19; group-by filters carry context group_by.",
+  "source": "odoo/addons/fleet/views/fleet_vehicle_model_views.xml",
+  "text": "<record id=\"fleet_vehicle_model_brand_view_search\" model=\"ir.ui.view\">\n        <field name=\"name\">fleet.vehicle.model.brand.view.search</field>\n        <field name=\"model\">fleet.vehicle.model.brand</field>\n        <field name=\"arch\" type=\"xml\">\n            <search>\n                <field name=\"name\"/>\n                <filter string=\"With Models\" name=\"with_models\"\n                    domain=\"[('model_count', '>', 0)]\"/>\n                <separator/>\n                <filter string=\"Archived\" name=\"active\" domain=\"[('active','=',False)]\"/>\n            </search>\n        </field>\n    </record>"
+ },
+ {
+  "topic": "window_action",
+  "keywords": [
+   "action",
+   "menu",
+   "menuitem",
+   "window"
+  ],
+  "note": "act_window action (view_mode as comma list is fine in XML data).",
+  "source": "odoo/addons/fleet/views/fleet_vehicle_model_views.xml",
+  "text": "<record id='fleet_vehicle_model_brand_action' model='ir.actions.act_window'>\n        <field name=\"name\">Manufacturers</field>\n        <field name=\"res_model\">fleet.vehicle.model.brand</field>\n        <field name=\"view_mode\">kanban,list,form</field>\n        <field name=\"context\">{'search_default_with_models': 1}</field>\n        <field name=\"help\" type=\"html\">\n          <p class=\"o_view_nocontent_smiling_face\">\n            Create a new manufacturer\n          </p>\n        </field>\n    </record>"
+ },
+ {
+  "topic": "kanban_card",
+  "keywords": [
+   "kanban",
+   "card"
+  ],
+  "note": "Kanban uses <t t-name=\"card\"> (not kanban-box).",
+  "source": "odoo/addons/account/views/account_payment_method.xml",
+  "text": "<field name=\"journal_id\"/>\n            </list>\n        </field>\n    </record>\n\n    <record id=\"view_account_payment_method_line_kanban_mobile\" model=\"ir.ui.view\">\n        <field name=\"name\">account.payment.method.line.kanban</field>\n        <field name=\"model\">account.payment.method.line</field>\n        <field name=\"arch\" type=\"xml\">\n            <kanban class=\"o_kanban_mobile\">\n                <t t-name=\"card\">\n                    <field name=\"display_name\"/>\n                </t>\n            </kanban>\n        </field>\n    </record>\n\n</odoo>"
+ },
+ {
+  "topic": "partner_smart_button",
+  "keywords": [
+   "res.partner",
+   "partner",
+   "smart button",
+   "stat button",
+   "button_box"
+  ],
+  "note": "Inherit res.partner form by name (div name=button_box position=inside), stat button with a count field.",
+  "source": "odoo/addons/crm/views/res_partner_views.xml",
+  "text": "<?xml version=\"1.0\"?>\n<odoo>\n        <!-- Add contextual button on partner form view -->\n        <record id=\"view_partners_form_crm1\" model=\"ir.ui.view\">\n            <field name=\"name\">view.res.partner.form.crm.inherited1</field>\n            <field name=\"model\">res.partner</field>\n            <field name=\"inherit_id\" ref=\"base.view_partner_form\"/>\n            <field eval=\"1\" name=\"priority\"/>\n            <field name=\"arch\" type=\"xml\">\n                <data>\n                    <div name=\"button_box\" position=\"inside\">\n                        <button class=\"oe_stat_button o_res_partner_tip_opp\" type=\"object\"\n                            name=\"action_view_opportunity\"\n                            icon=\"fa-star\"\n                            groups=\"sales_team.group_sale_salesman\"\n                            context=\"{'default_partner_id': id, 'default_type':'opportunity'}\">\n                            <field string=\"Opportunities\" name=\"opportunity_count\" widget=\"statinfo\"/>\n                        </button>\n                    </div>\n                </data>\n            </field>\n        </record>\n\n</odoo>"
+ },
+ {
+  "topic": "wizard_model",
+  "keywords": [
+   "wizard",
+   "transient",
+   "transientmodel"
+  ],
+  "note": "TransientModel wizard (python).",
+  "source": "odoo/addons/fleet/wizard/fleet_vehicle_send_mail.py",
+  "text": "# Part of Odoo. See LICENSE file for full copyright and licensing details.\n\nfrom odoo import api, fields, models, _\n\n\nclass FleetVehicleSendMail(models.TransientModel):\n    _name = 'fleet.vehicle.send.mail'\n    _inherit = ['mail.composer.mixin']\n    _description = 'Send mails to Drivers'\n\n    vehicle_ids = fields.Many2many('fleet.vehicle', string='Vehicles', required=True)\n    author_id = fields.Many2one('res.partner', 'Author', required=True, default=lambda self: self.env.user.partner_id.id)\n    template_id = fields.Many2one(domain=lambda self: [('model_id', '=', self.env['ir.model']._get('fleet.vehicle').id)])\n    attachment_ids = fields.Many2many(\n        'ir.attachment', 'fleet_vehicle_mail_compose_message_ir_attachments_rel',\n        'wizard_id', 'attachment_id',\n        string='Attachments',\n        bypass_search_access=True,\n    )\n\n    @api.depends('subject')\n    def _compute_render_model(self):\n        self.render_model = 'fleet.vehicle'\n\n    @api.onchange('template_id')\n    def _onchange_template_id(self):\n        self.attachment_ids = self.template_id.attachment_ids\n\n    def action_send(self):\n        self.ensure_one()\n        without_emails = self.vehicle_ids.driver_id.filtered(lambda a: not a.email)\n        if without_emails:\n            return {\n                'type': 'ir.actions.client',\n                'tag': 'display_notification',\n                'params': {\n                    'type': 'danger',\n                    'message': _(\"The following vehicle drivers are missing an email address: %s.\", ', '.join(without_emails.mapped(\"name\"))),\n                }\n            }\n\n        if self.template_id:\n            subjects = self._render_field(field='subject', res_ids=self.vehicle_ids.ids)\n            bodies = self._render_field(field='body', res_ids=self.vehicle_ids.ids)\n        else:\n            subjects = {vehicle.id: self.subject for vehicle in self.vehicle_ids}\n            bodies = {vehicle.id: self.body for vehicle in self.vehicle_ids}\n\n        for vehicle in self.vehicle_ids:\n            vehicle.message_post(\n                author_id=self.author_id.id,\n                body=bodies[vehicle.id],\n                email_layout_xmlid='mail.mail_notification_light',\n                message_type='comment',\n                partner_ids=vehicle.driver_id.ids,\n                subject=subjects[vehicle.id],\n            )\n\n    def action_save_as_template(self):\n        model = self.env['ir.model']._get('fleet.vehicle')"
+ },
+ {
+  "topic": "wizard_view",
+  "keywords": [
+   "wizard",
+   "transient",
+   "popup",
+   "target"
+  ],
+  "note": "Wizard form view + action (target=new).",
+  "source": "odoo/addons/fleet/wizard/fleet_vehicle_send_mail_views.xml",
+  "text": "<?xml version=\"1.0\"?>\n<odoo>\n    <record id=\"fleet_vehicle_send_mail_view_form\" model=\"ir.ui.view\">\n        <field name=\"model\">fleet.vehicle.send.mail</field>\n        <field name=\"arch\" type=\"xml\">\n            <form>\n                <group>\n                    <field name=\"subject\" placeholder=\"Communication about your vehicle.\" required=\"1\"/>\n                </group>\n                <field name=\"body\" nolabel=\"1\" class=\"oe-bordered-editor\"\n                        widget=\"html_mail\"\n                        placeholder=\"Write your message here...\"\n                        force_save=\"1\"/>\n                <group>\n                    <field name=\"attachment_ids\" widget=\"many2many_binary\"/>\n                    <field name=\"template_id\" string=\"Load template\"/>\n                </group>\n                <footer>\n                    <button name=\"action_send\" string=\"Send\" type=\"object\" class=\"btn-primary\" data-hotkey=\"q\"/>\n                    <button string=\"Cancel\" class=\"btn-secondary\" special=\"cancel\" data-hotkey=\"x\"/>\n                    <button name=\"action_save_as_template\" string=\"Save as new template\" type=\"object\" class=\"btn-secondary\"/>\n                </footer>\n            </form>\n        </field>\n    </record>\n</odoo>"
+ },
+ {
+  "topic": "report_qweb",
+  "keywords": [
+   "report",
+   "pdf",
+   "qweb",
+   "template"
+  ],
+  "note": "ir.actions.report + QWeb template.",
+  "source": "odoo/addons/hr/report/hr_employee_badge.xml",
+  "text": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<odoo>\n    <record id=\"hr_employee_print_badge\" model=\"ir.actions.report\">\n        <field name=\"name\">Print Badge</field>\n        <field name=\"model\">hr.employee</field>\n        <field name=\"report_type\">qweb-pdf</field>\n        <field name=\"report_name\">hr.print_employee_badge</field>\n        <field name=\"report_file\">hr.print_employee_badge</field>\n        <field name=\"paperformat_id\" ref=\"hr.paperformat_hr_employee_badge\"/>\n        <field name=\"print_report_name\">'Badge - %s' % (object.name).replace('/', '')</field>\n        <field name=\"binding_model_id\" ref=\"model_hr_employee\"/>\n        <field name=\"binding_type\">report</field>\n    </record>\n\n    <template id=\"print_employee_badge\">\n        <t t-call=\"web.basic_layout\">\n            <div class=\"page\">\n                <div class=\"oe_structure\"></div>\n                <t t-foreach=\"docs\" t-as=\"employee\">\n                    <div style=\"display: inline-block; page-break-inside: avoid; width: 243pt; height: 153pt; border: 1pt solid black; border-radius:8pt; margin:5pt; padding: 2pt;\">\n                        <div class=\"oe_structure\"></div>\n                        <table style=\"width: 100%; height: 100%; border-spacing: 4pt; border-collapse: separate;\" class=\"table-borderless\">\n                            <tr>\n                                <td style=\"width: 33%;\">\n                                    <table style=\"width: 100%; height: 100%; text-align: center;\" class=\"table-borderless\">\n                                        <t t-if=\"employee.company_id.logo\">\n                                            <tr style=\"height:30%; padding-top: 4pt; padding-bottom: 2pt\">\n                                                <td>\n                                                    <img t-att-src=\"image_data_uri(employee.company_id.logo)\" style=\"max-height: 40pt; max-width: 100%;\" alt=\"Company Logo\"/>\n                                                </td>\n                                            </tr>\n                                        </t>\n                                        <tr style=\"height:70%;\">\n                                            <td style=\"height: 100%; width: 100%; padding-top: 2pt; padding-bottom: 4pt;\">\n                                                <img t-att-src=\"image_data_uri(employee.avatar_1920)\" style=\"max-height: 100pt; max-width: 100%;\" alt=\"Employee Image\"/>\n                                            </td> \n                                        </tr>\n                                    </table>\n                                </td>\n                                <td style=\"width:67%; height:100%; vertical-align: top;\">\n                                    <table style=\"width: 100%; height: 100%; text-align: center;\" class=\"table-borderless\">\n                                        <tr><th><span style=\"font-size: 15pt;\" t-out=\"employee.name\" data-oe-demo=\"Marc Demo\"></span></th></tr>\n                                        <tr><td><span style=\"font-size: 10pt;\" t-out=\"employee.job_id.name\" data-oe-demo=\"Software Developer\"></span></td></tr>\n                                        <tr style=\"height: 100%;\">\n                                            <td style=\"vertical-align: bottom; padding-bottom: 4pt;\">\n                                                <div t-if=\"employee.barcode\" t-field=\"employee.barcode\" t-options=\"{'widget': 'barcode', 'width': 600, 'height': 120, 'img_style': 'max-width:100%;', 'img_align': 'center'}\" data-oe-demo=\"12345678901\"></div>\n                                            </td>\n                                        </tr>\n                                    </table>\n                                </td>\n                            </tr>\n                        </table>\n                        <div class=\"oe_structure\"></div>\n                    </div>\n                </t>\n                <div class=\"oe_structure\"></div>\n            </div>\n        </t>\n    </template>\n</odoo>"
+ },
+ {
+  "topic": "model_constraint_create",
+  "keywords": [
+   "constraint",
+   "create",
+   "sql",
+   "unique",
+   "model_create_multi",
+   "compute"
+  ],
+  "note": "models.Constraint attribute (no _sql_constraints), @api.model_create_multi, _compute_ with @api.depends.",
+  "source": "odoo/addons/account/models/account_account_tag.py",
+  "text": "active = fields.Boolean(default=True, help=\"Set active to false to hide the Account Tag without removing it.\")\n    country_id = fields.Many2one(string=\"Country\", comodel_name='res.country', help=\"Country for which this tag is available, when applied on taxes.\")\n    # If the tag was generated by a report line for the `tax_tags` engine, these fields allow getting\n    # the sign of the report line used to display the amount.\n    # If balance_negate is true then it means we use `-balance` instead of `balance`\n    report_expression_id = fields.Many2one('account.report.expression', compute='_compute_report_expression_id')\n    balance_negate = fields.Boolean(compute='_compute_report_expression_id')\n\n    _name_uniq = models.Constraint(\n        'unique(name, applicability, country_id)',\n        'A tag with the same name and applicability already exists in this country.',\n    )\n\n    @api.depends('applicability', 'country_id')\n    @api.depends_context('company')\n    def _compute_display_name(self):\n        if not self.env.company.multi_vat_foreign_country_ids:\n            return super()._compute_display_name()\n\n        for tag in self:\n            name = tag.name\n    ...\n            if field_expr == 'balance_negate':\n                return SQL(\"STARTS_WITH(%s, '-')\", SQL.identifier(rhs_alias, 'formula'))\n        return super()._field_to_sql(alias, field_expr, query)\n\n    @api.model_create_multi\n    def create(self, vals_list):\n        tags = super().create(vals_list)\n        if tax_tags := tags.filtered(lambda tag: tag.applicability == 'taxes'):\n            self._translate_tax_tags(tag_ids=tax_tags.ids)\n        return tags\n\n    @api.model\n    def _get_tax_tags(self, tag_name, country_id):\n        \"\"\" Returns all the tax tags corresponding to the tag name given in parameter\n        in the specified country.\n        \"\"\"\n        domain = self._get_tax_tags_domain(tag_name, country_id)"
+ },
+ {
+  "topic": "test_basecommon",
+  "keywords": [
+   "test",
+   "tests",
+   "unittest",
+   "basecommon",
+   "transactioncase"
+  ],
+  "note": "Tests: BaseCommon is imported from odoo.addons.base.tests.common; @tagged('-at_install','post_install'); file imported in tests/__init__.py.",
+  "source": "odoo/addons/portal/tests/test_addresses.py",
+  "text": "# Part of Odoo. See LICENSE file for full copyright and licensing details.\n\nfrom odoo.http import Request\nfrom odoo.tests import HttpCase, tagged\nfrom odoo.tests.common import JsonRpcException\nfrom odoo.tools import mute_logger, urls\n\nfrom odoo.addons.base.tests.common import BaseCommon\n\n\n@tagged('-at_install', 'post_install')\nclass TestPortalAddresses(BaseCommon, HttpCase):\n\n    @classmethod\n    def setUpClass(cls):\n        super().setUpClass()\n        cls.country_be = cls.quick_ref('base.be')\n        cls.env.company.country_id = cls.country_be\n        cls.portal_user = cls._create_new_portal_user()\n        cls.internal_user = cls._create_new_internal_user()\n        cls.default_address_values = {\n            'name': 'Odoo Farm 3',\n            'email': 'o@d.oo',\n            'street': 'Rue de Ramillies 1',\n            'city': 'Ramillies',\n            'zip': '1367',\n            'country_id': cls.country_be.id,\n            'phone': '+323333333333333',\n        }\n        base_url = cls.base_url()\n        cls.submit_url = urls.urljoin(base_url, '/my/address/submit')\n        cls.archive_url = urls.urljoin(base_url, '/my/address/archive')"
+ }
+]

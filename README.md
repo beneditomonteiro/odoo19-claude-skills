@@ -1,0 +1,71 @@
+# Odoo 19 skills for Claude Code
+
+Four [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) for people who build and run Odoo 19.
+They come from daily work on real Odoo installations at [Maxdoo](https://maxdoo.net): each one exists because something went wrong once.
+
+| skill | what it does | needs |
+|---|---|---|
+| [`odoo19-drift-check`](skills/odoo19-drift-check/SKILL.md) | Finds code that worked in Odoo 16/17/18 and breaks in 19 (`attrs=`, `<tree>`, `name_get`, `numbercall`, `_sql_constraints`, ACL order, view schemas...) **without a database**. Built for AI repair loops. | Python 3.10+, `lxml` |
+| [`odoo-safe-upgrade`](skills/odoo-safe-upgrade/SKILL.md) | Upgrades the modules of real databases safely: rehearse on neutralized copies, verified backup per database, stop at the first failure with the restore command. | bash, PostgreSQL client tools, git |
+| [`odoo-postgres-performance-check`](skills/odoo-postgres-performance-check/SKILL.md) | Read-only report on a slow Odoo database (bloat, long transactions, locks, cache, missing indexes, top queries) plus which fix fits which finding. | Python 3, `psql` |
+| [`odoo-blank-screen-diagnosis`](skills/odoo-blank-screen-diagnosis/SKILL.md) | Odoo "won't open" / white screen: server checks, a headless browser that captures the real console error, and the fix for the most common cause (two modules registering the same JS registry key). | Python 3, Playwright |
+
+## Example: the drift check
+
+```
+$ python3 skills/odoo19-drift-check/scripts/check_addon.py examples/library_legacy
+WARN  manifest-order     __manifest__.py:0  security files must be loaded before views/wizards/reports
+ERROR sql_constraints    models/book.py:8  use models.Constraint(...) attributes
+ERROR name_get           models/book.py:15  use _compute_display_name
+ERROR group_operator     models/book.py:13  renamed aggregator
+ERROR depends-id         models/book.py:18  @api.depends cannot depend on 'id'
+ERROR attrs              views/book_views.xml:22  attrs= was removed: use invisible=/readonly=/required= expressions
+ERROR states             views/book_views.xml:18  states= was removed: use invisible="state != 'x'"
+ERROR tree               views/book_views.xml:6  <tree> is now <list>
+ERROR oe_chatter         views/book_views.xml:24  use <chatter/>
+ERROR removed-field      data/cron.xml:0  <record id=cron_book_cleanup>: field 'numbercall' of ir.cron existed in Odoo 16/17 but is gone in 19
+        fix: removed in 18: delete it (cron runs until deactivated; use active=False to stop). Same for doall.
+ERROR removed-field      data/cron.xml:0  <record id=cron_book_cleanup>: field 'doall' of ir.cron existed in Odoo 16/17 but is gone in 19
+        fix: removed in 18: delete it.
+-- 10 errors, 1 warnings
+```
+
+Without the checker, an install finds these one at a time, minutes apart. With `--json` the list goes straight back
+to the model that wrote the code. In our tests, giving models the checker's output turned two more models
+into ones that reach an installable module.
+
+## Install
+
+```bash
+git clone https://github.com/beneditomonteiro/odoo19-claude-skills.git
+# for one project:
+mkdir -p <project>/.claude/skills && cp -r odoo19-claude-skills/skills/* <project>/.claude/skills/
+# or for all your projects:
+mkdir -p ~/.claude/skills && cp -r odoo19-claude-skills/skills/* ~/.claude/skills/
+pip install lxml           # drift check
+pip install playwright && python3 -m playwright install chromium   # blank-screen diagnosis
+```
+
+Claude Code picks a skill up when your request matches its description ("check this module for Odoo 19 drift",
+"Odoo is slow", "upgrade all databases", "Odoo shows a blank screen"). The scripts also work without Claude.
+
+Run the drift check's own tests: `python3 -m unittest skills/odoo19-drift-check/tests/test_check_addon.py`.
+
+## Safety
+- The performance report and the drift check are read-only.
+- The upgrade scripts refuse a database with open connections, back up before every change, never share a filestore
+  with a copy, and stop at the first failure. Still: rehearse first, and never test anything first on production.
+- No credentials are stored anywhere; the scripts read passwords from the environment.
+
+## Limits
+- Odoo 19 only. The drift index is built from the Odoo 19 **Community** source; fields of Enterprise or third-party
+  modules show as warnings, not errors (you can build a private index that includes your own Enterprise copy).
+- The skills are written for Linux servers; Docker hosts are covered where noted.
+
+## Support
+Best effort. Issues and pull requests are welcome; new drift traps (with an example) are the most useful contribution.
+
+## License
+MIT for this repository's own code and text, see [LICENSE](LICENSE). Some data files are copied from Odoo Community
+(LGPL-3): see [THIRD_PARTY.md](THIRD_PARTY.md). Odoo is a trademark of Odoo S.A.; this project is not affiliated with
+or endorsed by Odoo S.A.

@@ -1,0 +1,21 @@
+{
+ "fields": {
+  "ir.cron.numbercall": "removed in 18: delete it (cron runs until deactivated; use active=False to stop). Same for doall.",
+  "ir.cron.doall": "removed in 18: delete it.",
+  "res.groups.users": "renamed: use user_ids on res.groups (or set group_ids on res.users).",
+  "res.groups.category_id": "replaced by privilege_id (a res.groups.privilege record) in Odoo 19.",
+  "res.groups.trans_implied_ids": "removed: use implied_ids / all_implied_ids.",
+  "res.users.groups_id": "renamed to group_ids on res.users.",
+  "sale.order.line.tax_id": "renamed to tax_ids.",
+  "stock.move.product_uom": "renamed to product_uom_id."
+ },
+ "models": {
+  "mail.channel": "renamed to discuss.channel in 17.",
+  "mail.channel.member": "renamed to discuss.channel.member in 17.",
+  "hr.contract": "replaced by hr.version in 18/19 (date_start -> contract_date_start)."
+ },
+ "api": {
+  "odoo.tests.common.BaseCommon": "import from odoo.addons.base.tests.common import BaseCommon",
+  "odoo.fields.Related": "there is no fields.Related: use the related= parameter of a normal field, e.g. fields.Char(related='partner_id.name')"
+ }
+}

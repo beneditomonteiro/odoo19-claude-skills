@@ -1,0 +1,30 @@
+<odoo>
+    <record id="view_book_tree" model="ir.ui.view">
+        <field name="name">library.book.tree</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="isbn"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_book_form" model="ir.ui.view">
+        <field name="name">library.book.form</field>
+        <field name="model">library.book</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_available" string="Available" type="object" states="draft"/>
+                </header>
+                <sheet>
+                    <field name="name"/>
+                    <field name="isbn" attrs="{'readonly': [('state', '=', 'available')]}"/>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+</odoo>
