@@ -8,7 +8,7 @@ SRC="$1"; MODS="$2"; W=${WORK_DIR:?set WORK_DIR to the folder made by make_confs
 DST="rehearse_$(echo "$SRC" | cut -c1-40)"; LOG=$W/logs/$DST.log
 case "$SRC" in rehearse_*) echo "refuse: source is itself a rehearsal copy"; exit 2;; esac
 [ "$(connections "$SRC")" = "0" ] || { echo "ABORT: connections to $SRC (a template copy needs none: stop the server using it); nothing copied"; exit 3; }
-Q -d postgres -c "drop database if exists \"$DST\"" >/dev/null
+Q -d postgres -c "drop database if exists \"$DST\"" >/dev/null 2>&1
 Q -d postgres -c "create database \"$DST\" owner \"$DB_OWNER\" template \"$SRC\"" || { echo "ABORT: copy failed"; exit 4; }
 : > "$LOG"; chmod 666 "$LOG"
 snapshot "$DST" "$W/logs/$DST.before"

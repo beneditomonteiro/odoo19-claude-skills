@@ -73,5 +73,13 @@ clusters), do each one separately with its own config, port and databases.
 - **`pkill -f <pattern>` can kill your own shell:** find PIDs with `ps ... | grep '[x]'` and kill by PID.
 - **`-u a` does not upgrade an installed dependency `b`** whose code also changed: name both.
 
+## Tested
+On a throwaway PostgreSQL 17 with a probe module (v1 installed, v2 adds a stored field, v3 has a broken view):
+rehearsal PASS with the copy upgraded and the source and its filestore untouched (crons and mail servers off on the
+copy); real upgrade PASS with the new column; refusal while a session is connected; rehearsal and real upgrade of the
+broken code both FAIL, the plan stops at the first database, the next one is untouched, Odoo rolls the failed one
+back, and the printed restore line brings back the backup; after the fix the plan passes with new, separately named
+backups; the live config loads the registry cleanly.
+
 ## Scripts
 `scripts/env.sh` (settings), `scripts/make_confs.py`, `scripts/rehearse.sh`, `scripts/upgrade.sh`, `scripts/upgrade_all.sh`.
