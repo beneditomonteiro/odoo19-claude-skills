@@ -4,7 +4,7 @@
 # verify, and on any doubt print the exact restore command and stop. Refuses if anything is connected to the database.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/env.sh"
-DB="$1"; MODS="$2"; W=${WORK_DIR:?set WORK_DIR to the folder made by make_confs.py}
+DB="$1"; MODS="$2"; W=$(cd "${WORK_DIR:?set WORK_DIR to the folder made by make_confs.py}" && pwd)
 case "$DB" in rehearse_*|postgres|template*) echo "refuse: $DB"; exit 2;; esac
 [ "$(connections "$DB")" = "0" ] || { echo "ABORT $DB: connections open (stop the Odoo server first), nothing done"; exit 3; }
 D=$W/backups/$DB.dump; [ -e "$D" ] && D=$W/backups/$DB.$(date +%H%M%S).dump   # never overwrite an earlier backup

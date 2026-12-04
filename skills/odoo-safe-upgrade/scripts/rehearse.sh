@@ -4,7 +4,7 @@
 # copy, upgrades it with the NEW code (rehearse.conf) and prints PASS or FAIL. Never shares the real filestore.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); . "$HERE/env.sh"
-SRC="$1"; MODS="$2"; W=${WORK_DIR:?set WORK_DIR to the folder made by make_confs.py}
+SRC="$1"; MODS="$2"; W=$(cd "${WORK_DIR:?set WORK_DIR to the folder made by make_confs.py}" && pwd)
 DST="rehearse_$(echo "$SRC" | cut -c1-40)"; LOG=$W/logs/$DST.log
 case "$SRC" in rehearse_*) echo "refuse: source is itself a rehearsal copy"; exit 2;; esac
 [ "$(connections "$SRC")" = "0" ] || { echo "ABORT: connections to $SRC (a template copy needs none: stop the server using it); nothing copied"; exit 3; }
