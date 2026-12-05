@@ -1,0 +1,12 @@
+{
+  "name": "maxdoo",
+  "owner": { "name": "Maxdoo", "url": "https://maxdoo.net" },
+  "metadata": { "description": "Maxdoo's free Odoo 19 plugins." },
+  "plugins": [
+    {
+      "name": "maxdoo-odoo19",
+      "source": "./",
+      "description": "Nine skills for building and running Odoo 19 with AI, free under LGPL-3."
+    }
+  ]
+}

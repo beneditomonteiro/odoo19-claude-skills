@@ -55,6 +55,22 @@ Without the checker, an install finds these one at a time, minutes apart. With `
 to the model that wrote the code. In our tests, giving models the checker's output turned two more models
 into ones that reach an installable module.
 
+## Install as a plugin (Claude Code and Codex)
+
+The repository is also a plugin marketplace named `maxdoo` with one plugin, `maxdoo-odoo19` (all nine skills, plus the Odoo 19 rules hook in Claude Code).
+
+```text
+# Claude Code
+/plugin install maxdoo-odoo19 --marketplace beneditomonteiro/odoo19-claude-skills
+# (older Claude Code: /plugin marketplace add beneditomonteiro/odoo19-claude-skills, then /plugin install maxdoo-odoo19@maxdoo)
+
+# Codex
+codex plugin marketplace add beneditomonteiro/odoo19-claude-skills
+codex plugin add maxdoo-odoo19@maxdoo
+```
+
+Skills are then named `maxdoo-odoo19:<skill>` in Claude Code. The hook runs only in Claude Code; Codex gets the skills.
+
 ## Install
 
 ```bash
