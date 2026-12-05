@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Copyright 2026 Maxdoo Implementação Lda - License LGPL-3.0 or later
+# git commit-msg hook: on a session-<id>-... branch the message must end with a 'Session: <id> ...' trailer,
+# so every commit says which AI session wrote it (git author names say nothing: every session commits as you).
+branch=$(git symbolic-ref --short -q HEAD || true)
+case "$branch" in
+  session-*) ;;
+  *) exit 0 ;;
+esac
+sid=$(echo "$branch" | sed -E 's/^session-(.+)-[0-9]{8}-.*$/\1/')
+if ! git interpret-trailers --parse "$1" | grep -qE "^Session: $sid( |$)"; then
+  echo "commit refused: branch $branch needs the trailer 'Session: $sid' at the end of the message" >&2
+  exit 1
+fi
