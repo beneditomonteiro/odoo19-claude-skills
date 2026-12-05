@@ -1,9 +1,13 @@
 # Odoo 19 skills for Claude Code
 
 **Free, LGPL-3, sponsored by [Maxdoo](https://maxdoo.net).** [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills)
-for people who build and run Odoo 19 with AI. They come from daily work on real Odoo installations: each one exists
-because something went wrong once. Download them, try them on your own projects, and tell us what to improve:
-issues and pull requests are welcome.
+for people who build and run Odoo 19 with AI.
+
+They are the result of our work with AI since April 2024: every difficulty we faced was studied, and the fix was
+proven in real development and in real deliveries to our customers. Each skill exists because something went wrong once.
+
+**Odoo partner owners, coders and vibe-coders: experiment with them.** Download them, try them on your own projects,
+and tell us what to improve: issues and pull requests are welcome.
 
 ### How we work: rules, isolation, truth, ship
 
@@ -18,13 +22,14 @@ issues and pull requests are welcome.
 
 | skill | what it does | needs |
 |---|---|---|
+| [`odoo-security-check`](skills/odoo-security-check/SKILL.md) | Security in the code (SQL built from strings, public routes, CSRF off, `sudo` in controllers, mass assignment, eval, XSS, file paths) and on the running server (database manager open, database names listed, master password, `.git`/`.env` served, headers, cookies, TLS), with a challenge for every finding before it is reported. Read-only, your own systems only. | Python 3 |
 | [`odoo19-drift-check`](skills/odoo19-drift-check/SKILL.md) | Finds code that worked in Odoo 16/17/18 and breaks in 19 (`attrs=`, `<tree>`, `name_get`, `numbercall`, `_sql_constraints`, ACL order, view schemas...) **without a database**. Built for AI repair loops. | Python 3.10+, `lxml` |
 | [`odoo-safe-upgrade`](skills/odoo-safe-upgrade/SKILL.md) | Upgrades the modules of real databases safely: rehearse on neutralized copies, verified backup per database, stop at the first failure with the restore command. | bash, PostgreSQL client tools, git |
 | [`odoo-postgres-performance-check`](skills/odoo-postgres-performance-check/SKILL.md) | Read-only report on a slow Odoo database (bloat, long transactions, locks, cache, missing indexes, top queries) plus which fix fits which finding. | Python 3, `psql` |
 | [`odoo-blank-screen-diagnosis`](skills/odoo-blank-screen-diagnosis/SKILL.md) | Odoo "won't open" / white screen: server checks, a headless browser that captures the real console error, and the fix for the most common cause (two modules registering the same JS registry key). | Python 3, Playwright |
 
 The loop we use: the rules hook keeps the model on Odoo 19 -> each session works isolated -> `maxdoo-ship` says READY
--> a human merges -> `odoo-safe-upgrade` deploys -> `code-truth` says GREEN.
+-> `odoo-security-check` finds nothing open -> a human merges -> `odoo-safe-upgrade` deploys -> `code-truth` says GREEN.
 
 ## Example: the drift check
 
@@ -71,7 +76,8 @@ Claude Code picks a skill up when your request matches its description ("check t
 Run the drift check's own tests: `python3 -m unittest skills/odoo19-drift-check/tests/test_check_addon.py`.
 
 ## Safety
-- The performance report, the drift check, `code-truth`, `maxdoo-ship` and the session report are read-only.
+- The performance report, the drift check, the security check, `code-truth`, `maxdoo-ship` and the session report are read-only.
+- Run `odoo-security-check` only against systems you own or are allowed to test.
 - The upgrade scripts refuse a database with open connections, back up before every change, never share a filestore
   with a copy, and stop at the first failure. Still: rehearse first, and never test anything first on production.
 - No credentials are stored anywhere; the scripts read passwords from the environment.
