@@ -1,0 +1,32 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "maxdoo",
+  "version": "1.0.0",
+  "description": "Maxdoo for Odoo 19: nine skills for building and running Odoo 19 with AI. Free, LGPL-3.",
+  "author": { "name": "Maxdoo", "url": "https://maxdoo.net" },
+  "homepage": "https://maxdoo.net",
+  "repository": "https://github.com/beneditomonteiro/odoo19-claude-skills",
+  "license": "LGPL-3.0-only",
+  "keywords": ["maxdoo", "odoo", "odoo19", "erp", "postgresql", "security", "migration"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Maxdoo for Odoo 19",
+        "shortDescription": "Odoo 19 rules, checks and safe upgrades for AI coding",
+        "longDescription": "Nine skills from Maxdoo for teams that build Odoo 19 with AI: Odoo 19 rules, session isolation, a RED/AMBER/GREEN code-truth check, Maxdoo Ship before a merge, security checks for code and servers, a drift check for code from Odoo 16-18, safe database upgrades, a Postgres performance report and blank-screen diagnosis. The checks are read-only: they never merge, deploy or change a database on their own. Not affiliated with or endorsed by Odoo S.A.",
+        "developerName": "Maxdoo",
+        "category": "Coding",
+        "capabilities": ["Read"],
+        "websiteURL": "https://maxdoo.net",
+        "brandColor": "#7B1A2C",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "defaultPrompt": [
+          "Check this addon for code that breaks in Odoo 19.",
+          "Are GitHub, my server code and my databases in sync? Run Maxdoo code truth.",
+          "Run the Maxdoo security check on this addon before the release."
+        ]
+      }
+    }
+  }
+}

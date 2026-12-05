@@ -1,6 +1,10 @@
-# Odoo 19 skills for Claude Code
+# Maxdoo for Odoo 19: skills for Claude Code and Codex
 
-**Free, LGPL-3, sponsored by [Maxdoo](https://maxdoo.net).** [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills)
+<img src="plugins/maxdoo/assets/icon.png" alt="Maxdoo" width="96" align="right">
+
+**Free, LGPL-3, by [Maxdoo](https://maxdoo.net).** Not affiliated with or endorsed by Odoo S.A.
+
+[Agent Skills](https://docs.claude.com/en/docs/claude-code/skills)
 for people who build and run Odoo 19 with AI.
 
 They are the result of our work with AI since April 2024: every difficulty we faced was studied, and the fix was
@@ -13,20 +17,20 @@ and tell us what to improve: issues and pull requests are welcome.
 
 | skill | what it does | needs |
 |---|---|---|
-| [`odoo19-rules`](skills/odoo19-rules/SKILL.md) | **Odoo's own official skills** (`odoo-guidelines`, `odoo-web-guidelines`, `odoo-security`, `odoo-review`, included unchanged) set up for Odoo 19 stable, plus a hook that hands the model an Odoo 19 digest and the matching official rules the moment it touches an addon file. | Claude Code, Python 3 |
-| [`session-isolation`](skills/session-isolation/SKILL.md) | Several AI sessions on the same repos without accidents: one worktree and branch per session, commits by path, every commit signed (a hook refuses unsigned ones), a report of who left what unsaved. | git, Python 3 |
-| [`code-truth`](skills/code-truth/SKILL.md) | One read-only command, **RED / AMBER / GREEN**: are GitHub, the checkout your Odoo loads, every worktree and every database in sync? Prints the exact fix for each finding. | git, Python 3, `psql` |
-| [`maxdoo-ship`](skills/maxdoo-ship/SKILL.md) | The check before a merge: signed commits, secrets, files that do not parse, Odoo 19 drift, version bump, risky lines, PR citations, path policy. READY or NOT READY; never merges. | git, Python 3 |
+| [`odoo19-rules`](plugins/maxdoo/skills/odoo19-rules/SKILL.md) | **Odoo's own official skills** (`odoo-guidelines`, `odoo-web-guidelines`, `odoo-security`, `odoo-review`, included unchanged) set up for Odoo 19 stable, plus a hook that hands the model an Odoo 19 digest and the matching official rules the moment it touches an addon file. | Claude Code, Python 3 |
+| [`session-isolation`](plugins/maxdoo/skills/session-isolation/SKILL.md) | Several AI sessions on the same repos without accidents: one worktree and branch per session, commits by path, every commit signed (a hook refuses unsigned ones), a report of who left what unsaved. | git, Python 3 |
+| [`code-truth`](plugins/maxdoo/skills/code-truth/SKILL.md) | One read-only command, **RED / AMBER / GREEN**: are GitHub, the checkout your Odoo loads, every worktree and every database in sync? Prints the exact fix for each finding. | git, Python 3, `psql` |
+| [`maxdoo-ship`](plugins/maxdoo/skills/maxdoo-ship/SKILL.md) | The check before a merge: signed commits, secrets, files that do not parse, Odoo 19 drift, version bump, risky lines, PR citations, path policy. READY or NOT READY; never merges. | git, Python 3 |
 
 ### Tools for Odoo 19
 
 | skill | what it does | needs |
 |---|---|---|
-| [`odoo-security-check`](skills/odoo-security-check/SKILL.md) | Security in the code (SQL built from strings, public routes, CSRF off, `sudo` in controllers, mass assignment, eval, XSS, file paths) and on the running server (database manager open, database names listed, master password, `.git`/`.env` served, headers, cookies, TLS), with a challenge for every finding before it is reported. Read-only, your own systems only. | Python 3 |
-| [`odoo19-drift-check`](skills/odoo19-drift-check/SKILL.md) | Finds code that worked in Odoo 16/17/18 and breaks in 19 (`attrs=`, `<tree>`, `name_get`, `numbercall`, `_sql_constraints`, ACL order, view schemas...) **without a database**. Built for AI repair loops. | Python 3.10+, `lxml` |
-| [`odoo-safe-upgrade`](skills/odoo-safe-upgrade/SKILL.md) | Upgrades the modules of real databases safely: rehearse on neutralized copies, verified backup per database, stop at the first failure with the restore command. | bash, PostgreSQL client tools, git |
-| [`odoo-postgres-performance-check`](skills/odoo-postgres-performance-check/SKILL.md) | Read-only report on a slow Odoo database (bloat, long transactions, locks, cache, missing indexes, top queries) plus which fix fits which finding. | Python 3, `psql` |
-| [`odoo-blank-screen-diagnosis`](skills/odoo-blank-screen-diagnosis/SKILL.md) | Odoo "won't open" / white screen: server checks, a headless browser that captures the real console error, and the fix for the most common cause (two modules registering the same JS registry key). | Python 3, Playwright |
+| [`odoo-security-check`](plugins/maxdoo/skills/odoo-security-check/SKILL.md) | Security in the code (SQL built from strings, public routes, CSRF off, `sudo` in controllers, mass assignment, eval, XSS, file paths) and on the running server (database manager open, database names listed, master password, `.git`/`.env` served, headers, cookies, TLS), with a challenge for every finding before it is reported. Read-only, your own systems only. | Python 3 |
+| [`odoo19-drift-check`](plugins/maxdoo/skills/odoo19-drift-check/SKILL.md) | Finds code that worked in Odoo 16/17/18 and breaks in 19 (`attrs=`, `<tree>`, `name_get`, `numbercall`, `_sql_constraints`, ACL order, view schemas...) **without a database**. Built for AI repair loops. | Python 3.10+, `lxml` |
+| [`odoo-safe-upgrade`](plugins/maxdoo/skills/odoo-safe-upgrade/SKILL.md) | Upgrades the modules of real databases safely: rehearse on neutralized copies, verified backup per database, stop at the first failure with the restore command. | bash, PostgreSQL client tools, git |
+| [`odoo-postgres-performance-check`](plugins/maxdoo/skills/odoo-postgres-performance-check/SKILL.md) | Read-only report on a slow Odoo database (bloat, long transactions, locks, cache, missing indexes, top queries) plus which fix fits which finding. | Python 3, `psql` |
+| [`odoo-blank-screen-diagnosis`](plugins/maxdoo/skills/odoo-blank-screen-diagnosis/SKILL.md) | Odoo "won't open" / white screen: server checks, a headless browser that captures the real console error, and the fix for the most common cause (two modules registering the same JS registry key). | Python 3, Playwright |
 
 The loop we use: the rules hook keeps the model on Odoo 19 -> each session works isolated -> `maxdoo-ship` says READY
 -> `odoo-security-check` finds nothing open -> a human merges -> `odoo-safe-upgrade` deploys -> `code-truth` says GREEN.
@@ -34,7 +38,7 @@ The loop we use: the rules hook keeps the model on Odoo 19 -> each session works
 ## Example: the drift check
 
 ```
-$ python3 skills/odoo19-drift-check/scripts/check_addon.py examples/library_legacy
+$ python3 plugins/maxdoo/skills/odoo19-drift-check/scripts/check_addon.py examples/library_legacy
 WARN  manifest-order     __manifest__.py:0  security files must be loaded before views/wizards/reports
 ERROR sql_constraints    models/book.py:8  use models.Constraint(...) attributes
 ERROR name_get           models/book.py:15  use _compute_display_name
@@ -57,39 +61,45 @@ into ones that reach an installable module.
 
 ## Install as a plugin (Claude Code and Codex)
 
-The repository is also a plugin marketplace named `maxdoo` with one plugin, `maxdoo-odoo19` (all nine skills, plus the Odoo 19 rules hook in Claude Code).
+The repository is a plugin marketplace named `maxdoo` with two plugins:
+
+- **`maxdoo`**: Maxdoo's nine skills, plus the Odoo 19 rules hook in Claude Code. Skills show as `maxdoo:<skill>`.
+- **`odoo-official-skills`**: Odoo S.A.'s four official skills, unchanged (LGPL-3), packaged here so the rules hook can
+  point to them. They are Odoo's work, not ours, and carry no Maxdoo branding.
 
 ```text
 # Claude Code
-/plugin install maxdoo-odoo19 --marketplace beneditomonteiro/odoo19-claude-skills
-# (older Claude Code: /plugin marketplace add beneditomonteiro/odoo19-claude-skills, then /plugin install maxdoo-odoo19@maxdoo)
+/plugin marketplace add beneditomonteiro/odoo19-claude-skills
+/plugin install maxdoo@maxdoo
+/plugin install odoo-official-skills@maxdoo
 
 # Codex
 codex plugin marketplace add beneditomonteiro/odoo19-claude-skills
-codex plugin add maxdoo-odoo19@maxdoo
+codex plugin add maxdoo@maxdoo
+codex plugin add odoo-official-skills@maxdoo
 ```
 
-Skills are then named `maxdoo-odoo19:<skill>` in Claude Code. The hook runs only in Claude Code; Codex gets the skills.
+The hook runs only in Claude Code; Codex gets the skills.
 
 ## Install
 
 ```bash
 git clone https://github.com/beneditomonteiro/odoo19-claude-skills.git
 # for one project:
-mkdir -p <project>/.claude/skills && cp -r odoo19-claude-skills/skills/* <project>/.claude/skills/
+mkdir -p <project>/.claude/skills && cp -r odoo19-claude-skills/plugins/*/skills/* <project>/.claude/skills/
 # or for all your projects:
-mkdir -p ~/.claude/skills && cp -r odoo19-claude-skills/skills/* ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -r odoo19-claude-skills/plugins/*/skills/* ~/.claude/skills/
 pip install lxml           # drift check
 pip install playwright && python3 -m playwright install chromium   # blank-screen diagnosis
 ```
 
 For the Odoo 19 rules hook, add it to `.claude/settings.json` as shown in
-[`skills/odoo19-rules/SKILL.md`](skills/odoo19-rules/SKILL.md).
+[`plugins/maxdoo/skills/odoo19-rules/SKILL.md`](plugins/maxdoo/skills/odoo19-rules/SKILL.md).
 
 Claude Code picks a skill up when your request matches its description ("check this module for Odoo 19 drift",
 "Odoo is slow", "upgrade all databases", "Odoo shows a blank screen"). The scripts also work without Claude.
 
-Run the drift check's own tests: `python3 -m unittest skills/odoo19-drift-check/tests/test_check_addon.py`.
+Run the drift check's own tests: `python3 -m unittest plugins/maxdoo/skills/odoo19-drift-check/tests/test_check_addon.py`.
 
 ## Safety
 - The performance report, the drift check, the security check, `code-truth`, `maxdoo-ship` and the session report are read-only.

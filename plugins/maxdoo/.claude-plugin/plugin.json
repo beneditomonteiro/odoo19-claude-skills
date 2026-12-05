@@ -1,0 +1,19 @@
+{
+  "name": "maxdoo",
+  "version": "1.0.0",
+  "description": "Maxdoo for Odoo 19: nine skills for building and running Odoo 19 with AI. Odoo 19 rules hook, session isolation, code truth (RED/AMBER/GREEN), Maxdoo Ship, security checks, drift check, safe upgrade, Postgres performance, blank-screen diagnosis. Free, LGPL-3. Not affiliated with or endorsed by Odoo S.A.",
+  "author": { "name": "Maxdoo", "url": "https://maxdoo.net" },
+  "homepage": "https://maxdoo.net",
+  "repository": "https://github.com/beneditomonteiro/odoo19-claude-skills",
+  "license": "LGPL-3.0-only",
+  "keywords": ["maxdoo", "odoo", "odoo19", "erp", "postgresql", "security", "migration"],
+  "icon": "./assets/icon.png",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/odoo19-rules/hooks/odoo_rules_inject.py\"" }]
+      }
+    ]
+  }
+}

@@ -1,12 +1,22 @@
 {
   "name": "maxdoo",
-  "owner": { "name": "Maxdoo", "url": "https://maxdoo.net" },
-  "metadata": { "description": "Maxdoo's free Odoo 19 plugins." },
+  "owner": {
+    "name": "Maxdoo",
+    "url": "https://maxdoo.net"
+  },
+  "metadata": {
+    "description": "Maxdoo's free plugins for Odoo 19. Not affiliated with or endorsed by Odoo S.A."
+  },
   "plugins": [
     {
-      "name": "maxdoo-odoo19",
-      "source": "./",
-      "description": "Nine skills for building and running Odoo 19 with AI, free under LGPL-3."
+      "name": "maxdoo",
+      "source": "./plugins/maxdoo",
+      "description": "Maxdoo for Odoo 19: nine skills for building and running Odoo 19 with AI, free under LGPL-3."
+    },
+    {
+      "name": "odoo-official-skills",
+      "source": "./plugins/odoo-official-skills",
+      "description": "Odoo S.A.'s four official agent skills, unchanged (LGPL-3), packaged by Maxdoo."
     }
   ]
 }

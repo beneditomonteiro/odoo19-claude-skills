@@ -1,0 +1,9 @@
+{
+  "name": "odoo-official-skills",
+  "version": "1.0.0",
+  "description": "Odoo S.A.'s official agent skills (odoo-guidelines, odoo-web-guidelines, odoo-security, odoo-review), copied unchanged from odoo/odoo master 1aecef72201f under LGPL-3. Packaged by Maxdoo for convenience; not published or endorsed by Odoo S.A. The maxdoo plugin's Odoo 19 rules hook points to these files when both are installed.",
+  "author": { "name": "Maxdoo (packaging only; skills by Odoo S.A.)", "url": "https://maxdoo.net" },
+  "repository": "https://github.com/beneditomonteiro/odoo19-claude-skills",
+  "license": "LGPL-3.0-only",
+  "keywords": ["odoo", "odoo19", "guidelines"]
+}

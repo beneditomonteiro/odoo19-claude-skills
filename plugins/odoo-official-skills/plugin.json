@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "odoo-official-skills",
+  "version": "1.0.0",
+  "description": "Odoo S.A.'s official agent skills, copied unchanged from odoo/odoo master 1aecef72201f under LGPL-3. Packaged by Maxdoo; not published or endorsed by Odoo S.A.",
+  "author": { "name": "Maxdoo (packaging only; skills by Odoo S.A.)", "url": "https://maxdoo.net" },
+  "repository": "https://github.com/beneditomonteiro/odoo19-claude-skills",
+  "license": "LGPL-3.0-only",
+  "keywords": ["odoo", "odoo19", "guidelines"]
+}
