@@ -14,7 +14,7 @@ D=$W/backups/$DB.dump; [ -e "$D" ] && D=$W/backups/$DB.$(date +%H%M%S).dump   # 
 $PG_RESTORE -l < "$D" > /dev/null || { echo "ABORT $DB: backup unreadable, nothing changed"; exit 4; }
 sha256sum "$D" | cut -d' ' -f1 > "$D.sha256"
 SZ=$(stat -c %s "$D"); [ "$SZ" -gt 10000 ] || { echo "ABORT $DB: backup too small ($SZ bytes)"; exit 4; }
-LOG=$W/logs/upgrade_$DB.log; : > "$LOG"; chmod 666 "$LOG"
+LOG=$W/logs/upgrade_$DB.log; new_log "$LOG" || { echo "ABORT: cannot create $LOG as the Odoo user (make $W/logs writable by it)"; exit 5; }
 snapshot "$DB" "$W/logs/upgrade_$DB.before"
 T0=$(date +%s); cd /tmp
 timeout 3000 $RUN_AS "$ODOO_PYTHON" "$ODOO_BIN" -c "$W/upgrade.conf" -d "$DB" -u "$MODS" --stop-after-init --no-http --logfile="$LOG" > "$LOG.out" 2>&1; RC=$?

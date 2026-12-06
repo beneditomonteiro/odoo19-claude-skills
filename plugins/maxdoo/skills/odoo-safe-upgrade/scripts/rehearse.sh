@@ -11,7 +11,7 @@ case "$SRC" in rehearse_*) echo "refuse: source is itself a rehearsal copy"; exi
 [ "$(connections "$SRC")" = "0" ] || { echo "ABORT: connections to $SRC (a template copy needs none: stop the server using it); nothing copied"; exit 3; }
 Q -d postgres -c "drop database if exists \"$DST\"" >/dev/null 2>&1
 Q -d postgres -c "create database \"$DST\" owner \"$DB_OWNER\" template \"$SRC\"" || { echo "ABORT: copy failed"; exit 4; }
-: > "$LOG"; chmod 666 "$LOG"
+new_log "$LOG" || { echo "ABORT: cannot create $LOG as the Odoo user (make $W/logs writable by it)"; exit 5; }
 snapshot "$DST" "$W/logs/$DST.before"
 cd /tmp
 # neutralize: Odoo's own command (outgoing mail, crons, payment providers...) plus belt-and-braces SQL
