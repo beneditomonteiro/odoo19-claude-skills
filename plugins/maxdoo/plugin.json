@@ -13,7 +13,7 @@
       "interface": {
         "displayName": "Maxdoo for Odoo 19",
         "shortDescription": "Odoo 19 rules, checks and safe upgrades for AI coding",
-        "longDescription": "Nine skills from Maxdoo for teams that build Odoo 19 with AI: Odoo 19 rules, session isolation, a RED/AMBER/GREEN code-truth check, Maxdoo Ship before a merge, security checks for code and servers, a drift check for code from Odoo 16-18, safe database upgrades, a Postgres performance report and blank-screen diagnosis. The checks are read-only: they never merge, deploy or change a database on their own. Not affiliated with or endorsed by Odoo S.A.",
+        "longDescription": "Nine skills from Maxdoo for teams that build Odoo 19 with AI: Odoo 19 rules, session isolation, a RED/AMBER/GREEN code-truth check, Maxdoo Ship before a merge, security checks for code and servers, a drift check for code from Odoo 16-18, safe database upgrades, a Postgres performance report and blank-screen diagnosis. The checks only read and report; they never merge or deploy. Only the safe-upgrade scripts change databases, and only when you run them, after a backup. Not affiliated with or endorsed by Odoo S.A.",
         "developerName": "Maxdoo",
         "category": "Coding",
         "capabilities": ["Read"],
